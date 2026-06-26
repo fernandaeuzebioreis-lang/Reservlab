@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservas - ReservLab</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 16px;
+      background-color: #EEEDFE;
+    }
+    fieldset {
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1.5px solid #AFA9EC;
+      border-radius: 6px;
+      background-color: #ffffff;
+    }
+    legend { color: #3C3489; font-weight: bold; }
+    label { display: block; margin-top: 10px; color: #3C3489; }
+    input, select, textarea {
+      width: 100%; padding: 8px; margin-top: 4px;
+      box-sizing: border-box; border: 1px solid #AFA9EC; border-radius: 4px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #534AB7; box-shadow: 0 0 0 2px #CECBF6;
+    }
+    button {
+      margin-top: 12px; margin-right: 8px; padding: 8px 12px;
+      cursor: pointer; background-color: #3C3489; color: #ffffff;
+      border: none; border-radius: 4px;
+    }
+    button:hover { background-color: #534AB7; }
+    pre {
+      background: #EEEDFE; padding: 12px; overflow: auto;
+      min-height: 80px; border: 1px solid #AFA9EC; border-radius: 4px; color: #3C3489;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      border: 1px solid #AFA9EC; padding: 8px; text-align: left;
+      background-color: #3C3489; color: #ffffff;
+    }
+    td { border: 1px solid #AFA9EC; padding: 8px; text-align: left; color: #3C3489; }
+
+    #modoEdicao {
+      display: none;
+      background: #534AB7; color: #fff;
+      padding: 6px 12px; border-radius: 4px;
+      margin-bottom: 10px; font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cadastro de Reservas - ReservLab</h1>
+
+  <fieldset>
+    <legend>Cadastrar reserva</legend>
+
+    <div id="modoEdicao">✏️ Modo edição — preencha os campos e clique em "Atualizar reserva"</div>
+
+    <form id="formReservas">
+      <input type="hidden" id="idReserva">
+
+      <label for="usuario_id">ID do usuário</label>
+      <input type="number" id="usuario_id" name="usuario_id">
+
+      <label for="sala_id">ID da sala</label>
+      <input type="number" id="sala_id" name="sala_id">
+
+      <label for="data_reserva">Data da reserva</label>
+      <input type="date" id="data_reserva" name="data_reserva">
+
+      <label for="hora_inicio">Hora de início</label>
+      <input type="time" id="hora_inicio" name="hora_inicio">
+
+      <label for="hora_fim">Hora de fim</label>
+      <input type="time" id="hora_fim" name="hora_fim">
+
+      <label for="motivo">Motivo</label>
+      <input type="text" id="motivo" name="motivo">
+
+      <label for="status_reserva">Status</label>
+     <select id="status_reserva" name="status_reserva">
+      <option value="">-- Selecione --</option>
+     <option value="ativa">Ativa</option>
+     <option value="concluida">Concluída</option>
+    <option value="cancelada">Cancelada</option>
+     </select>
+      <label for="obs">Observações</label>
+      <textarea id="obs" name="obs"></textarea>
+
+      <label for="limpeza_pos">Limpeza pós-uso</label>
+      <select id="limpeza_pos" name="limpeza_pos">
+        <option value="nao">Não</option>
+        <option value="sim">Sim</option>
+      </select>
+
+      <button type="submit" id="btnCadastrarReserva">Cadastrar reserva</button>
+      <button type="button" id="btnListarReservas">Listar reservas</button>
+    </form>
+  </fieldset>
+
+  <fieldset>
+    <legend>Resultado</legend>
+    <pre id="resultadoReservas"></pre>
+  </fieldset>
+
+  <fieldset>
+    <legend>Lista de reservas</legend>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuário</th>
+          <th>Sala</th>
+          <th>Data</th>
+          <th>Início</th>
+          <th>Fim</th>
+          <th>Motivo</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tblReservas"></tbody>
+    </table>
+  </fieldset>
+
+  <script>
+    const formReservas        = document.getElementById("formReservas");
+    const botaoListarReservas = document.getElementById("btnListarReservas");
+    const corpoTabelaReserva  = document.getElementById("tblReservas");
+    const resultadoReservas   = document.getElementById("resultadoReservas");
+    const idReserva           = document.getElementById("idReserva");
+    const btnCadastrar        = document.getElementById("btnCadastrarReserva");
+    const modoEdicao          = document.getElementById("modoEdicao");
+
+    let reservasCarregadas = [];
+    idReserva.value = "";
+
+    // ─── LISTAR ───────────────────────────────────────────────────────────────
+    async function listarReservas() {
+      try {
+        const resposta      = await fetch("/reservas/listar");
+        const dadosResposta = await resposta.json();
+        const reservas      = dadosResposta.dados;
+
+        reservasCarregadas           = reservas || [];
+        corpoTabelaReserva.innerHTML = "";
+
+        if (!reservas || reservas.length === 0) {
+          corpoTabelaReserva.innerHTML = `
+            <tr><td colspan="9">Nenhuma reserva cadastrada.</td></tr>
+          `;
+          return;
+        }
+
+        for (const reserva of reservas) {
+          const nomeUsuario = reserva.usuario_nome || `Usuário ID ${reserva.usuario_id}`;
+          const nomeSala    = reserva.sala_nome    || `Sala ID ${reserva.sala_id}`;
+
+          const linha = document.createElement("tr");
+          linha.innerHTML = `
+            <td>${reserva.id}</td>
+            <td>${nomeUsuario}</td>
+            <td>${nomeSala}</td>
+            <td>${reserva.data_reserva}</td>
+            <td>${reserva.hora_inicio}</td>
+            <td>${reserva.hora_fim}</td>
+            <td>${reserva.motivo}</td>
+            <td>${reserva.status_reserva}</td>
+            <td>
+              <button type="button" onclick="editarReservas(${reserva.id})">Editar</button>
+              <button type="button" onclick="excluirReserva(${reserva.id})">Excluir</button>
+            </td>
+          `;
+          corpoTabelaReserva.appendChild(linha);
+        }
+      } catch (erro) {
+        resultadoReservas.textContent = "Erro ao listar reservas.";
+        console.error("Erro ao listar reservas:", erro.message);
+      }
+    }
+
+    botaoListarReservas.addEventListener("click", listarReservas);
+
+    // ─── EXCLUIR ──────────────────────────────────────────────────────────────
+    async function excluirReserva(id) {
+      if (!confirm("Deseja realmente excluir esta reserva?")) return;
+
+      try {
+        const resposta      = await fetch(`/reservas/excluir/${id}`, { method: "DELETE" });
+        const dadosResposta = await resposta.json();
+
+        resultadoReservas.textContent = JSON.stringify(dadosResposta, null, 2);
+        listarReservas();
+      } catch (erro) {
+        resultadoReservas.textContent = "Erro ao excluir reserva.";
+        console.error("Erro ao excluir reserva:", erro.message);
+      }
+    }
+
+    // ─── EDITAR (preenche o formulário com os dados da linha) ─────────────────
+    function editarReservas(id) {
+      const reservaEncontrada = reservasCarregadas.find(r => r.id == id);
+
+      if (!reservaEncontrada) {
+        alert("Reserva não encontrada. Liste as reservas novamente.");
+        return;
+      }
+
+      document.getElementById("usuario_id").value     = reservaEncontrada.usuario_id;
+      document.getElementById("sala_id").value        = reservaEncontrada.sala_id;
+      document.getElementById("data_reserva").value   = reservaEncontrada.data_reserva;
+      document.getElementById("hora_inicio").value    = reservaEncontrada.hora_inicio;
+      document.getElementById("hora_fim").value       = reservaEncontrada.hora_fim;
+      document.getElementById("motivo").value         = reservaEncontrada.motivo;
+      document.getElementById("status_reserva").value = reservaEncontrada.status_reserva;
+      document.getElementById("obs").value            = reservaEncontrada.obs         || "";
+      document.getElementById("limpeza_pos").value    = reservaEncontrada.limpeza_pos || "nao";
+
+      idReserva.value          = reservaEncontrada.id;
+      btnCadastrar.textContent = "Atualizar reserva";
+      modoEdicao.style.display = "block";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ─── CADASTRAR / ATUALIZAR (mesmo formulário) ─────────────────────────────
+    formReservas.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const dadosReserva = {
+        usuario_id:     document.getElementById("usuario_id").value,
+        sala_id:        document.getElementById("sala_id").value,
+        data_reserva:   document.getElementById("data_reserva").value,
+        hora_inicio:    document.getElementById("hora_inicio").value,
+        hora_fim:       document.getElementById("hora_fim").value,
+        motivo:         document.getElementById("motivo").value,
+        status_reserva: document.getElementById("status_reserva").value,
+        obs:            document.getElementById("obs").value,
+        limpeza_pos:    document.getElementById("limpeza_pos").value
+      };
+
+      try {
+        let resposta;
+        const estaEditando = idReserva.value !== "";
+
+        if (estaEditando) {
+          resposta = await fetch(`/reservas/${idReserva.value}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dadosReserva)
+          });
+        } else {
+          resposta = await fetch("/reservas", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dadosReserva)
+          });
+        }
+
+        const dadosResposta = await resposta.json();
+        resultadoReservas.textContent = JSON.stringify(dadosResposta, null, 2);
+
+        formReservas.reset();
+        idReserva.value          = "";
+        btnCadastrar.textContent = "Cadastrar reserva";
+        modoEdicao.style.display = "none";
+
+        listarReservas();
+      } catch (erro) {
+        resultadoReservas.textContent = "Erro ao salvar reserva.";
+        console.error("Erro ao salvar reserva:", erro.message);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes - ReservLab</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    fieldset {
+      margin-bottom: 20px;
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 12px;
+      margin-right: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    th, td {
+      border: 1px solid #cccccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    thead {
+      background: #dddddd;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f4f4f4;
+    }
+
+    pre {
+      background: #f4f4f4;
+      padding: 12px;
+      overflow: auto;
+      min-height: 80px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Clientes - ReservLab</h1>
+
+  <fieldset>
+    <legend>Cadastro de cliente</legend>
+
+    <form id="formCadastrarCliente">
+      <input type="hidden" id="idCliente" name="idCliente">
+
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" name="nome">
+
+      <label for="email">E-mail</label>
+      <input type="text" id="email" name="email">
+
+      <label for="contato">Contato</label>
+      <input type="text" id="contato" name="contato">
+
+      <label for="cargo">Cargo</label>
+      <input type="text" id="cargo" name="cargo">
+
+      <button type="submit" id="botaoSalvarCliente">Cadastrar</button>
+      <button type="button" id="botaoLimparCliente">Limpar formulário</button>
+    </form>
+  </fieldset>
+
+  <fieldset>
+    <legend>Listagem de clientes</legend>
+    <button type="button" id="botaoListarClientes">Listar clientes</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Contato</th>
+          <th>Cargo</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaClientes"></tbody>
+    </table>
+  </fieldset>
+
+  <fieldset>
+    <legend>Resultado</legend>
+    <pre id="resultado"></pre>
+  </fieldset>
+
+  <script src="../js/clientes.js"></script>
+</body>
+</html>

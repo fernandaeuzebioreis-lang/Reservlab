@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <title>Document</title>
+</head>
+<body>
+    
+<form class="row g-3" id="formCadastrarSalas">
+  <div class="col-md-6">
+    <label for="nomeSalas" class="form-label">Nome da sala</label>
+    <input type="text" class="form-control" id="nomeSalas" name="nomeSalas">
+  </div>
+  <div class="col-md-6">
+    <label for="tipoSalas" class="form-label">Tipo da sala</label>
+    <select class="form-select" id="tipoSalas" name="tipoSalas">
+        <option selected>Escolha o tipo de sala</option>
+        <option value="lab_info">Lab Informática</option>
+        <option value="auditorio">Auditório</option>
+        <option value="sala_aula">Sala de Aula</option>
+        <option value="cinema">Cinema</option>
+        <option value="lab_enf">Lab Enfermagem</option>
+        <option value="lab_bio">Lab Biolgia</option>
+        <option value="lab_quim">Lab Química</option>
+        <option value="lab_fis">Lab Física</option>
+        <option value="academia">Academia</option>
+        <option value="patio">Pátio</option>
+    </select>
+  </div>
+  <div class="col-12">
+    <label for="cepSalas" class="form-label">CEP</label>
+    <input type="text" class="form-control" id="cepSalas" name="cepSalas">
+  </div>
+  <div class="col-12">
+    <button type="button" class="btn btn-secondary" id="buscarEndereco">Buscar endereço</button>
+  </div>
+  <div class="col-12">
+    <label for="estdoSalas" class="form-label">Estado</label>
+    <input type="text" class="form-control" id="estadoSalas" name="estadoSalas">
+  </div>
+  <div class="col-12">
+    <label for="cidadeSalas" class="form-label">Cidade</label>
+    <input type="text" class="form-control" id="cidadeSalas" name="cidadeSalas">
+  </div>
+  <div class="col-md-6">
+    <label for="bairroSalas" class="form-label">Bairro</label>
+    <input type="text" class="form-control" id="bairroSalas" name="bairroSalas">
+  </div>
+  <div class="col-md-4">
+    <label for="logradouroSalas" class="form-label">Logradouro</label>
+    <input type="text" class="form-control" id="logradouroSalas" name="logradouroSalas">
+  </div>
+  <div class="col-md-2">
+    <label for="numeroSalas" class="form-label">Número</label>
+    <input type="number" class="form-control" id="numeroSalas" name="numeroSalas">
+  </div>
+  <div class="col-12">
+    <label for="complementoSalas" class="form-label">Complemento</label>
+    <input type="text" class="form-control" id="complementoSalas" name="complementoSalas">
+  </div>
+  <div class="col-12">
+    <label for="contatoSalas" class="form-label">Contato</label>
+    <input type="text" class="form-control" id="contatoSalas" name="contatoSalas">
+  </div>
+  <div class="col-12">
+    <button type="submit" class="btn btn-primary" id="cadastrarSalas">Cadastrar</button>
+  </div>
+</form>
+
+<script src="../js/salas.js"></script>
+
+</body>
+</html>
